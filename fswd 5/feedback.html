@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Feedback System</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fb;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h2 {
+        color: #333;
+    }
+
+    .container {
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        max-width: 900px;
+        margin: auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 15px;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    textarea {
+        height: 120px;
+        resize: none;
+    }
+
+    .row {
+        display: flex;
+        gap: 20px;
+    }
+    .row > div {
+        flex: 1;
+    }
+
+    button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 15px;
+        margin-top: 20px;
+    }
+
+    .submit-btn {
+        background: #1669ee;
+        color: white;
+    }
+
+    .clear-btn {
+        background: #f1f1f1;
+    }
+
+    .export-btn {
+        background: #00a86b;
+        color: white;
+        float: right;
+    }
+
+    .delete-btn {
+        background: #ff4b4b;
+        color: white;
+        float: right;
+        margin-right: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h2>Feedback System</h2>
+<p>Collect user feedback — stored locally in your browser. Export as CSV when ready.</p>
+
+<div class="container">
+
+    <h3>Leave Feedback</h3>
+
+    <div class="row">
+        <div>
+            <label>Name (optional)</label>
+            <input id="name" placeholder="Your name">
+        </div>
+        <div>
+            <label>Email (optional)</label>
+            <input id="email" placeholder="you@example.com">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label>Category</label>
+            <select id="category">
+                <option value="">Select a category</option>
+                <option>Bug Report</option>
+                <option>Feature Request</option>
+                <option>General Feedback</option>
+            </select>
+        </div>
+        <div>
+            <label>Rating</label>
+            <select id="rating">
+                <option value="">Choose rating</option>
+                <option>1 - Poor</option>
+                <option>2 - Fair</option>
+                <option>3 - Good</option>
+                <option>4 - Very Good</option>
+                <option>5 - Excellent</option>
+            </select>
+        </div>
+    </div>
+
+    <label>Comments</label>
+    <textarea id="comments" placeholder="Tell us what you liked or how we can improve..."></textarea>
+
+    <button class="submit-btn" onclick="submitFeedback()">Submit Feedback</button>
+    <button class="clear-btn" onclick="clearForm()">Clear Form</button>
+
+    <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+    <button class="delete-btn" onclick="deleteAll()">Delete All</button>
+</div>
+
+<script>
+    function getData() {
+        return JSON.parse(localStorage.getItem("feedbackData") || "[]");
+    }
+
+    function saveData(data) {
+        localStorage.setItem("feedbackData", JSON.stringify(data));
+    }
+
+    function submitFeedback() {
+        const entry = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            category: document.getElementById("category").value,
+            rating: document.getElementById("rating").value,
+            comments: document.getElementById("comments").value,
+            date: new Date().toLocaleString()
+        };
+
+        if (!entry.category || !entry.rating || !entry.comments.trim()) {
+            alert("Please fill in Category, Rating, and Comments!");
+            return;
+        }
+
+        const data = getData();
+        data.push(entry);
+        saveData(data);
+
+        alert("Feedback submitted!");
+        clearForm();
+    }
+
+    function clearForm() {
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("category").value = "";
+        document.getElementById("rating").value = "";
+        document.getElementById("comments").value = "";
+    }
+
+    function exportCSV() {
+        const data = getData();
+        if (data.length === 0) {
+            alert("No feedback to export!");
+            return;
+        }
+
+        const csvRows = [
+            ["Name","Email","Category","Rating","Comments","Date"]
+        ];
+
+        data.forEach(item => {
+            csvRows.push([
+                item.name,
+                item.email,
+                item.category,
+                item.rating,
+                `"${item.comments.replace(/"/g, '""')}"`,
+                item.date
+            ]);
+        });
+
+        const csvContent = csvRows.map(e => e.join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.csv";
+        a.click();
+    }
+
+    function deleteAll() {
+        if (confirm("Are you sure you want to delete all feedback?")) {
+            localStorage.removeItem("feedbackData");
+            alert("All feedback deleted.");
+        }
+    }
+</script>
+
+</body>
+</html>
